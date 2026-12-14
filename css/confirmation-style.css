@@ -1,35 +1,66 @@
 /* ===================================================
-   Maison Soleil - Hotel Booking Confirmation Page
-   Design Tokens & Base Styles
+   Sofiya Guest House - Booking Confirmation Page
    =================================================== */
 
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../assets/fonts/fraunces/Fraunces-VariableFont_SOFT,WONK,opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Fraunces';
+  src: url('../assets/fonts/fraunces/Fraunces-Italic-VariableFont_SOFT,WONK,opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../assets/fonts/dm-sans/DMSans-VariableFont_opsz,wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../assets/fonts/dm-mono/DMMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('../assets/fonts/dm-mono/DMMono-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  /* Neutral Colors */
-  --neutral-900: hsl(33, 15%, 15%);
-  --neutral-800: hsl(33, 22%, 20%);
-  --neutral-700: hsl(32, 20%, 29%);
-  --neutral-600: hsl(33, 17%, 41%);
-  --neutral-400: hsl(36, 22%, 86%);
-  --neutral-200: hsl(30, 24%, 93%);
-  --neutral-100: hsl(35, 60%, 96%);
-  --neutral-50: hsl(40, 60%, 98%);
-  --neutral-0: hsl(0, 0%, 100%);
+  /* Brand Palette */
+  --sofiya-primary: #4A89AC;
+  --sofiya-primary-dark: #3B7391;
+  --sofiya-sky: #ACE5F6;
+  --sofiya-ice: #E3FCF9;
+  --sofiya-sun: #FAEE5A;
+  --sofiya-dark: #1E3A4C;
 
-  /* Sun Accent Colors */
-  --sun-500: hsl(42, 83%, 58%);
-  --sun-300: hsl(44, 84%, 75%);
-  --sun-200: hsl(45, 100%, 74%);
-  --sun-50: hsl(41, 100%, 93%);
-
-  /* Terracotta Accent Colors */
-  --terracotta-700: hsl(15, 69%, 37%);
-  --terracotta-600: hsl(15, 74%, 41%);
-  --terracotta-500: hsl(18, 62%, 47%);
-  --terracotta-400: hsl(22, 72%, 56%);
-
-  /* Secondary Accents */
-  --blue-500: hsl(230, 49%, 56%);
-  --rose-500: hsl(340, 48%, 52%);
+  /* Neutrals */
+  --neutral-900: #1E3A4C;
+  --neutral-800: #24343D;
+  --neutral-700: #465863;
+  --neutral-600: #5E707B;
+  --neutral-400: #CBE3EC;
+  --neutral-200: #EDF6F8;
+  --neutral-100: #F4FBFC;
+  --neutral-50: #F8FDFD;
+  --neutral-0: #FFFFFF;
 
   /* Typography Families */
   --font-serif: 'Fraunces', Georgia, serif;
@@ -37,7 +68,6 @@
   --font-mono: 'DM Mono', monospace;
 }
 
-/* Global Reset & Base */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -49,8 +79,8 @@ html, body {
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--neutral-50);
-  color: var(--neutral-900);
+  background-color: var(--sofiya-ice);
+  color: var(--sofiya-dark);
   margin: 0;
   padding: 0;
   line-height: 1.5;
@@ -70,8 +100,10 @@ body {
   font-family: var(--font-mono);
 }
 
-.text-terracotta {
-  color: var(--terracotta-500) !important;
+.text-terracotta,
+.text-blue,
+.text-rose {
+  color: var(--sofiya-primary) !important;
 }
 
 .tracking-wider {
@@ -81,18 +113,27 @@ body {
 }
 
 /* ---------------------------------------------------
-   1. Mobile Header Styles
+   1. Mobile Header & Sidebar Styles
    --------------------------------------------------- */
+.desktop-sidebar,
+.mobile-header,
+.offcanvas-mobile-menu {
+  background-color: var(--neutral-0) !important;
+  border-color: var(--sofiya-sky) !important;
+}
+
 .mobile-header {
-  background-color: var(--neutral-50);
-  border-bottom: 1px solid transparent;
+  border-bottom: 1px solid var(--sofiya-sky);
+  position: sticky;
+  top: 0;
+  z-index: 1020;
 }
 
 .btn-menu-toggle {
   width: 42px;
   height: 42px;
   background-color: transparent;
-  border: 1px solid var(--neutral-400);
+  border: 1px solid var(--sofiya-sky);
   border-radius: 8px;
   display: flex;
   align-items: center;
@@ -103,269 +144,13 @@ body {
 }
 
 .btn-menu-toggle:hover {
-  background-color: var(--neutral-100);
-  border-color: var(--neutral-600);
+  background-color: var(--sofiya-ice);
+  border-color: var(--sofiya-primary);
 }
 
-/* ---------------------------------------------------
-   2. Hero Section & Custom Buttons
-   --------------------------------------------------- */
-.booking-title {
-  font-size: 2.25rem;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--neutral-900);
-}
-
-.btn-hotel-outline {
-  background-color: var(--neutral-0);
-  color: var(--neutral-900);
-  border: 1px solid var(--neutral-400);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 0.625rem 0.75rem;
-  border-radius: 9999px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.btn-hotel-outline:hover {
-  background-color: var(--neutral-100);
-  border-color: var(--neutral-600);
-  color: var(--neutral-900);
-}
-
-.btn-hotel-dark {
-  background-color: var(--neutral-900);
-  color: var(--neutral-0);
-  border: 1px solid var(--neutral-900);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 0.625rem 0.75rem;
-  border-radius: 9999px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  white-space: nowrap;
-  transition: all 0.2s ease;
-}
-
-.btn-hotel-dark:hover {
-  background-color: var(--neutral-800);
-  border-color: var(--neutral-800);
-  color: var(--neutral-0);
-}
-
-@media (min-width: 375px) {
-  .btn-hotel-outline,
-  .btn-hotel-dark {
-    font-size: 0.875rem;
-    padding: 0.625rem 1rem;
-  }
-}
-
-/* ---------------------------------------------------
-   3. Welcome / Host Note Card Styles
-   --------------------------------------------------- */
-.card-welcome {
-  background: linear-gradient(165deg, hsl(18, 62%, 47%) 0%, hsl(15, 74%, 38%) 100%);
-  border-radius: 24px;
-  color: var(--neutral-0);
-  box-shadow: 0 12px 32px rgba(183, 65, 27, 0.25);
-  position: relative;
-  z-index: 2;
-  min-height: 480px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1.75rem !important;
-}
-
-/* Perforated dashed line at the top */
-.welcome-card-perforation {
-  border-top: 1.5px dashed rgba(255, 255, 255, 0.3);
-  width: 100%;
-  margin-bottom: 1.25rem;
-}
-
-.welcome-badge-text {
-  color: #ffffff !important;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-}
-
-.welcome-subtitle {
-  font-size: 1.15rem;
-  color: var(--sun-200);
-}
-
-.welcome-title {
-  font-size: 2.25rem;
-  font-weight: 400;
-  line-height: 1.1;
-  color: var(--neutral-0);
-}
-
-.welcome-text {
-  font-size: 0.875rem;
-  line-height: 1.6;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-/* ---------------------------------------------------
-   4. Receipt Card Styles
-   --------------------------------------------------- */
-.card-receipt {
-  background-color: var(--neutral-0);
-  border-radius: 20px;
-  color: var(--neutral-900);
-  box-shadow: 0 16px 40px rgba(44, 39, 36, 0.08);
-  padding: 1.75rem !important;
-  border: 1px solid rgba(44, 39, 36, 0.06);
-  position: relative;
-  transform: rotate(1deg); /* subtle realistic paper tilt */
-  transition: transform 0.3s ease;
-}
-
-.receipt-title {
-  font-size: 1.35rem;
-  font-weight: 500;
-  color: var(--neutral-900);
-}
-
-.receipt-divider-dashed {
-  border-top: 1px dashed var(--neutral-400);
-  width: 100%;
-}
-
-.receipt-divider-solid {
-  border-top: 1px solid var(--neutral-400);
-  width: 100%;
-}
-
-.receipt-item-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.875rem;
-  padding: 0.35rem 0;
-}
-
-.receipt-item-label {
-  color: var(--neutral-700);
-}
-
-.receipt-item-price {
-  font-family: var(--font-mono);
-  color: var(--neutral-900);
-  font-weight: 500;
-}
-
-.receipt-total-price {
-  font-family: var(--font-serif);
-  font-size: 1.85rem;
-  font-weight: 400;
-  color: var(--neutral-900);
-}
-
-/* ---------------------------------------------------
-   5. Guest Info Cards (Arrival, Wifi, Breakfast)
-   --------------------------------------------------- */
-.text-blue {
-  color: var(--blue-500) !important;
-}
-
-.text-rose {
-  color: var(--rose-500) !important;
-}
-
-.card-info {
-  background-color: var(--neutral-0);
-  border-radius: 20px;
-  border: 1px solid rgba(44, 39, 36, 0.06);
-  box-shadow: 0 8px 24px rgba(44, 39, 36, 0.04);
-  padding: 1.5rem !important;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
-}
-
-.info-badge {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.badge-terracotta {
-  background-color: var(--terracotta-500);
-}
-
-.badge-blue {
-  background-color: var(--blue-500);
-}
-
-.badge-rose {
-  background-color: var(--rose-500);
-}
-
-.wifi-box {
-  background-color: var(--neutral-100);
-  border-radius: 12px;
-  padding: 0.625rem 0.875rem;
-  font-size: 0.8125rem;
-}
-
-.wifi-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.25rem 0;
-}
-
-.btn-copy-wifi {
-  background-color: var(--neutral-0);
-  color: var(--neutral-800);
-  border: 1px solid var(--neutral-400);
-  border-radius: 9999px;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  padding: 0.15rem 0.65rem;
-  letter-spacing: 0.05em;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn-copy-wifi:hover {
-  background-color: var(--neutral-200);
-  border-color: var(--neutral-600);
-}
-
-.line-height-relaxed {
-  line-height: 1.6;
-}
-
-/* ---------------------------------------------------
-   6. Mobile Menu (Offcanvas) & Sidebar Shared Styles
-   --------------------------------------------------- */
 .desktop-sidebar {
-  width: 280px;
-  min-width: 280px;
-  background-color: var(--neutral-50);
-  border-color: rgba(44, 39, 36, 0.08) !important;
+  width: 270px;
+  min-width: 270px;
   height: 100vh;
   position: sticky;
   top: 0;
@@ -374,10 +159,9 @@ body {
 }
 
 .offcanvas-mobile-menu {
-  background-color: var(--neutral-50) !important;
   border: none !important;
   width: 100% !important;
-  max-width: 480px;
+  max-width: 380px;
 }
 
 .nav-menu-link {
@@ -394,25 +178,26 @@ body {
 }
 
 .nav-menu-link:hover {
-  background-color: var(--neutral-100);
-  color: var(--neutral-900);
+  background-color: var(--sofiya-ice);
+  color: var(--sofiya-dark);
 }
 
 .nav-menu-link.active {
-  background-color: var(--neutral-0);
-  box-shadow: 0 4px 16px rgba(44, 39, 36, 0.05);
-  color: var(--neutral-900);
+  background-color: var(--sofiya-ice);
+  box-shadow: 0 4px 16px rgba(30, 58, 76, 0.06);
+  color: var(--sofiya-primary);
+  font-weight: 600;
 }
 
 .nav-badge-notification {
   width: 22px;
   height: 22px;
-  background-color: var(--terracotta-600);
-  color: #ffffff;
+  background-color: var(--sofiya-sun);
+  color: var(--sofiya-dark);
   border-radius: 50%;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 500;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -420,13 +205,14 @@ body {
 
 /* Weather Widget Card */
 .card-weather {
-  background: linear-gradient(135deg, hsl(44, 84%, 75%) 0%, hsl(42, 83%, 64%) 100%);
+  background: linear-gradient(135deg, var(--sofiya-sky), var(--sofiya-ice));
   border-radius: 18px;
   padding: 1.25rem 1.5rem;
   position: relative;
   overflow: hidden;
-  border: none;
-  box-shadow: 0 6px 20px rgba(237, 182, 58, 0.2);
+  border: 1px solid var(--sofiya-primary);
+  color: var(--sofiya-dark);
+  box-shadow: 0 6px 20px rgba(74, 137, 172, 0.14);
 }
 
 .weather-location-label {
@@ -434,21 +220,21 @@ body {
   font-size: 0.6875rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: hsl(33, 25%, 25%);
+  color: var(--neutral-700);
 }
 
 .weather-temp {
   font-family: var(--font-serif);
-  font-size: 2.75rem;
+  font-size: 2.5rem;
   font-weight: 400;
   line-height: 1;
-  color: hsl(33, 20%, 15%);
+  color: var(--sofiya-dark);
   margin: 0.25rem 0;
 }
 
 .weather-desc {
   font-size: 0.8125rem;
-  color: hsl(33, 25%, 25%);
+  color: var(--neutral-700);
   margin: 0;
 }
 
@@ -457,11 +243,11 @@ body {
   right: -24px;
   top: 50%;
   transform: translateY(-50%);
-  width: 110px;
-  height: 110px;
+  width: 100px;
+  height: 100px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #ffe699 0%, #ebb233 60%, #cf8e17 100%);
-  box-shadow: 0 4px 20px rgba(207, 142, 23, 0.3);
+  background: radial-gradient(circle at 35% 35%, #fff3b0 0%, #faee5a 55%, #e6b800 100%);
+  box-shadow: 0 4px 20px rgba(230, 184, 0, 0.28);
   pointer-events: none;
 }
 
@@ -479,7 +265,250 @@ body {
 }
 
 /* ---------------------------------------------------
-   7. Desktop Fanned Cards Layout & Hover Animations
+   2. Hero Header & Action Buttons
+   --------------------------------------------------- */
+.booking-title {
+  font-size: clamp(1.7rem, 4.5vw, 2.35rem);
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--sofiya-dark);
+  word-break: break-word;
+}
+
+.btn-hotel-outline {
+  background-color: var(--neutral-0);
+  color: var(--sofiya-primary);
+  border: 1.5px solid var(--sofiya-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.625rem 1.1rem;
+  border-radius: 9999px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-hotel-outline:hover {
+  background-color: var(--sofiya-ice);
+  color: var(--sofiya-dark);
+}
+
+.btn-hotel-dark {
+  background-color: var(--sofiya-primary);
+  color: var(--neutral-0);
+  border: 1.5px solid var(--sofiya-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.625rem 1.1rem;
+  border-radius: 9999px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-hotel-dark:hover {
+  background-color: var(--sofiya-dark);
+  border-color: var(--sofiya-dark);
+  color: var(--neutral-0);
+}
+
+/* ---------------------------------------------------
+   3. Welcome Card & Receipt Card
+   --------------------------------------------------- */
+.card-welcome {
+  background: linear-gradient(135deg, var(--sofiya-primary), var(--sofiya-dark));
+  border-radius: 24px;
+  color: var(--neutral-0);
+  box-shadow: 0 12px 32px rgba(30, 58, 76, 0.22);
+  position: relative;
+  z-index: 2;
+  min-height: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem !important;
+}
+
+.welcome-card-perforation {
+  border-top: 1.5px dashed rgba(255, 255, 255, 0.3);
+  width: 100%;
+  margin-bottom: 1.25rem;
+}
+
+.welcome-badge-text {
+  background-color: rgba(250, 238, 90, 0.2);
+  color: var(--sofiya-sun);
+  border: 1px solid var(--sofiya-sun);
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.welcome-subtitle {
+  font-size: 1.1rem;
+  color: var(--sofiya-sun);
+}
+
+.welcome-title {
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--neutral-0);
+}
+
+.welcome-text {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.card-receipt {
+  background-color: var(--neutral-0);
+  border-radius: 20px;
+  color: var(--sofiya-dark);
+  box-shadow: 0 16px 40px rgba(30, 58, 76, 0.08);
+  padding: 1.5rem !important;
+  border: 1px solid var(--sofiya-sky);
+  position: relative;
+  transform: none;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.receipt-title {
+  font-size: 1.35rem;
+  font-weight: 500;
+  color: var(--sofiya-dark);
+}
+
+.receipt-divider-dashed {
+  border-top: 1px dashed var(--neutral-400);
+  width: 100%;
+}
+
+.receipt-divider-solid {
+  border-top: 1px solid var(--neutral-400);
+  width: 100%;
+}
+
+.receipt-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+  padding: 0.35rem 0;
+}
+
+.receipt-item-label {
+  color: var(--neutral-700);
+}
+
+.receipt-item-price {
+  font-family: var(--font-mono);
+  color: var(--sofiya-dark);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.receipt-total-price {
+  font-family: var(--font-serif);
+  font-size: clamp(1.45rem, 4vw, 1.85rem);
+  font-weight: 500;
+  color: var(--sofiya-dark);
+}
+
+.receipt-notes-box {
+  background-color: var(--sofiya-ice);
+  border: 1px solid var(--sofiya-sky);
+  border-radius: 10px;
+  padding: 0.6rem 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--neutral-800);
+}
+
+/* ---------------------------------------------------
+   4. Guest Info Cards (Arrival, Wifi, Dining)
+   --------------------------------------------------- */
+.card-info {
+  background-color: var(--neutral-0);
+  border-radius: 20px;
+  border: 1px solid var(--sofiya-sky);
+  box-shadow: 0 8px 24px rgba(30, 58, 76, 0.05);
+  padding: 1.5rem !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+}
+
+.info-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.badge-terracotta,
+.badge-blue,
+.badge-rose {
+  background-color: var(--sofiya-ice);
+}
+
+.wifi-box {
+  background-color: var(--sofiya-ice);
+  border: 1px solid var(--sofiya-sky);
+  border-radius: 12px;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.8125rem;
+}
+
+.wifi-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0;
+}
+
+.btn-copy-wifi {
+  background-color: var(--sofiya-sun);
+  color: var(--sofiya-dark);
+  border: none;
+  border-radius: 9999px;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  padding: 0.2rem 0.7rem;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-copy-wifi:hover {
+  background-color: #f3e43b;
+}
+
+.line-height-relaxed {
+  line-height: 1.6;
+}
+
+/* ---------------------------------------------------
+   5. Responsive Fanned Cards (Mobile -> Tablet -> Desktop)
    --------------------------------------------------- */
 .hover-fan-hint {
   letter-spacing: 0.15em;
@@ -489,54 +518,143 @@ body {
 
 .cards-fanned-wrapper {
   display: flex;
-  flex-direction: column-reverse; /* Mobile: Welcome card on top, Receipt on bottom! */
-  gap: 1.5rem;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+@media (min-width: 576px) {
+  .card-receipt,
+  .card-welcome {
+    padding: 1.75rem !important;
+  }
 }
 
 @media (min-width: 992px) {
   .cards-display-area {
-    padding: 1.5rem 0 2rem;
+    padding: 1rem 0 1.5rem;
   }
 
   .cards-fanned-wrapper {
-    flex-direction: row; /* Desktop: Receipt on left, Welcome on right! */
+    flex-direction: row;
     align-items: center;
     justify-content: center;
     gap: 0;
     position: relative;
-    padding: 1.5rem 0 2.5rem;
+    padding: 1rem 0 2rem;
   }
 
-  /* Receipt Card on the left, tilted -3deg */
   .cards-fanned-wrapper .card-receipt {
-    width: 390px;
+    width: clamp(300px, 32vw, 390px);
     max-width: 390px;
-    transform: rotate(-3deg);
+    transform: rotate(-2.5deg);
     z-index: 1;
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
     margin-bottom: 0 !important;
   }
 
-  /* Welcome Card on the right, overlapping, tilted 2deg */
   .cards-fanned-wrapper .card-welcome {
-    width: 380px;
+    width: clamp(290px, 31vw, 380px);
     max-width: 380px;
     min-height: 490px;
-    transform: rotate(2deg) translateY(-8px);
-    margin-left: -50px;
+    transform: rotate(2deg) translateY(-6px);
+    margin-left: -32px;
     margin-bottom: 0 !important;
     z-index: 2;
     transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
   }
 
-  /* Interactive Hover to Fan Effect */
   .cards-fanned-wrapper:hover .card-receipt {
-    transform: rotate(-6deg) translateX(-30px) translateY(-5px);
-    box-shadow: 0 24px 48px rgba(44, 39, 36, 0.14);
+    transform: rotate(-5deg) translateX(-16px) translateY(-4px);
+    box-shadow: 0 24px 48px rgba(30, 58, 76, 0.14);
   }
 
   .cards-fanned-wrapper:hover .card-welcome {
-    transform: rotate(5deg) translateX(30px) translateY(-12px);
-    box-shadow: 0 24px 48px rgba(183, 65, 27, 0.3);
+    transform: rotate(4.5deg) translateX(16px) translateY(-10px);
+    box-shadow: 0 24px 48px rgba(30, 58, 76, 0.28);
+  }
+}
+
+@media (min-width: 1200px) {
+  .cards-fanned-wrapper .card-welcome {
+    margin-left: -48px;
+  }
+
+  .cards-fanned-wrapper:hover .card-receipt {
+    transform: rotate(-6deg) translateX(-28px) translateY(-5px);
+  }
+
+  .cards-fanned-wrapper:hover .card-welcome {
+    transform: rotate(5deg) translateX(28px) translateY(-12px);
+  }
+}
+
+/* ---------------------------------------------------
+   6. Clean Single-Page Print Layout
+   --------------------------------------------------- */
+@media print {
+  @page {
+    size: auto;
+    margin: 12mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .desktop-sidebar,
+  .mobile-header,
+  .offcanvas,
+  .hover-fan-hint,
+  .confirmation-actions,
+  #samplePreviewAlert,
+  .btn-copy-wifi {
+    display: none !important;
+  }
+
+  .app-layout,
+  .main-content-wrapper,
+  .main-container {
+    display: block !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+
+  .cards-display-area {
+    padding: 0 !important;
+    margin-bottom: 1rem !important;
+  }
+
+  .cards-fanned-wrapper {
+    display: grid !important;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1rem !important;
+    padding: 0 !important;
+  }
+
+  .cards-fanned-wrapper .card-receipt,
+  .cards-fanned-wrapper .card-welcome {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    page-break-inside: avoid;
+  }
+
+  .card-welcome {
+    background: #1E3A4C !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .card-info {
+    box-shadow: none !important;
+    border: 1px solid #cbd5e1 !important;
+    page-break-inside: avoid;
   }
 }

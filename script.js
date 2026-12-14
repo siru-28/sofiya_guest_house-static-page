@@ -1,145 +1,360 @@
-/**
- * ===================================================
- * ሶፊያ እንግዳ ማረፊያ (Sofiya Guest House - Tora)
- * Interactive Script: Date calculations & Booking handling
- * ===================================================
- */
+const NIGHTLY_RATE = 500; // 500 ETB per night
+const API_BASE_URL =
+  window.location.protocol === "file:" ||
+  ((window.location.hostname === "localhost" ||
+    window.location.hostname === "127.0.0.1") &&
+    window.location.port !== "3000")
+    ? "http://localhost:3000"
+    : "";
 
-document.addEventListener('DOMContentLoaded', () => {
-  const RATE_PER_NIGHT = 500; // 500 ETB per night in Tora
+document.addEventListener("DOMContentLoaded", () => {
+  initNavbarBehavior();
+  initBookingForm();
+});
 
-  // Form Elements
-  const checkInInput = document.getElementById('checkInDate');
-  const checkOutInput = document.getElementById('checkOutDate');
-  const displayNights = document.getElementById('displayNights');
-  const displayTotal = document.getElementById('displayTotal');
-  const bookingForm = document.getElementById('bookingForm');
-  const guestsCountSelect = document.getElementById('guestsCount');
-  const guestNameInput = document.getElementById('guestName');
-  const guestPhoneInput = document.getElementById('guestPhone');
-  const guestNotesInput = document.getElementById('guestNotes');
+function initNavbarBehavior() {
+  const mainNav = document.getElementById("mainNav");
+  const navCollapseEl = document.getElementById("sofiyaNav");
+  const navLinks = document.querySelectorAll("#sofiyaNav .nav-link");
 
-  if (!checkInInput || !checkOutInput) return;
-
-  // 1. Initialize default dates (Today and Tomorrow)
-  const today = new Date();
-  const tomorrow = new Date();
-  tomorrow.setDate(today.getDate() + 1);
-
-  const formatDate = (date) => {
-    const yyyy = date.getFullYear();
-    const mm = String(date.getMonth() + 1).padStart(2, '0');
-    const dd = String(date.getDate()).padStart(2, '0');
-    return `${yyyy}-${mm}-${dd}`;
-  };
-
-  // Set minimum date to today
-  const todayStr = formatDate(today);
-  const tomorrowStr = formatDate(tomorrow);
-
-  checkInInput.min = todayStr;
-  checkInInput.value = todayStr;
-
-  checkOutInput.min = tomorrowStr;
-  checkOutInput.value = tomorrowStr;
-
-  // 2. Price and Duration Calculation Logic
-  function calculateTotal() {
-    const checkInVal = checkInInput.value;
-    const checkOutVal = checkOutInput.value;
-
-    if (!checkInVal || !checkOutVal) {
-      displayNights.textContent = '0 Nights';
-      displayTotal.textContent = '0 ETB';
-      return 0;
-    }
-
-    const checkInDate = new Date(checkInVal);
-    const checkOutDate = new Date(checkOutVal);
-
-    // Calculate difference in milliseconds, then days
-    const diffTime = checkOutDate - checkInDate;
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-
-    if (diffDays <= 0) {
-      checkOutInput.setCustomValidity('Check-out date must be after check-in date.');
-      displayNights.textContent = 'Invalid Dates';
-      displayTotal.textContent = '-- ETB';
-      return 0;
-    } else {
-      checkOutInput.setCustomValidity('');
-      const totalAmount = diffDays * RATE_PER_NIGHT;
-      displayNights.textContent = `${diffDays} ${diffDays === 1 ? 'Night' : 'Nights'}`;
-      displayTotal.textContent = `${totalAmount.toLocaleString()} ETB`;
-      return { nights: diffDays, total: totalAmount };
-    }
+  if (mainNav) {
+    const onScroll = () => {
+      mainNav.classList.toggle("navbar-scrolled", window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
   }
 
-  // Calculate on initial load
-  calculateTotal();
+  // Close mobile collapse menu after clicking any anchor inside it
+  if (navCollapseEl && typeof bootstrap !== "undefined") {
+    const clickableItems = navCollapseEl.querySelectorAll("a[href^='#']");
+    clickableItems.forEach((link) => {
+      link.addEventListener("click", () => {
+        if (navCollapseEl.classList.contains("show")) {
+          const instance =
+            bootstrap.Collapse.getInstance(navCollapseEl) ||
+            new bootstrap.Collapse(navCollapseEl, { toggle: false });
+          instance.hide();
+        }
+      });
+    });
+  }
 
-  // Event Listeners for Date changes
-  checkInInput.addEventListener('change', () => {
-    // When check-in changes, adjust check-out minimum to check-in + 1 day
-    if (checkInInput.value) {
-      const nextDay = new Date(checkInInput.value);
-      nextDay.setDate(nextDay.getDate() + 1);
-      checkOutInput.min = formatDate(nextDay);
+  // Highlight active section link while scrolling
+  const sections = Array.from(navLinks)
+    .map((link) => {
+      const targetId = link.getAttribute("href");
+      return targetId && targetId.startsWith("#")
+        ? document.querySelector(targetId)
+        : null;
+    })
+    .filter(Boolean);
 
-      // If current check-out is before or equal to check-in, auto-bump check-out
-      if (new Date(checkOutInput.value) <= new Date(checkInInput.value)) {
-        checkOutInput.value = formatDate(nextDay);
+  if (sections.length > 0 && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = `#${entry.target.id}`;
+            navLinks.forEach((l) => {
+              l.classList.toggle("active", l.getAttribute("href") === id);
+            });
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px" }
+    );
+
+    sections.forEach((section) => observer.observe(section));
+  }
+}
+
+function initBookingForm() {
+  const checkInInput = document.getElementById("checkInDate");
+  const checkOutInput = document.getElementById("checkOutDate");
+  const guestNameInput = document.getElementById("guestName");
+  const guestPhoneInput = document.getElementById("guestPhone");
+  const guestNotesInput = document.getElementById("guestNotes");
+  const guestsCountSelect = document.getElementById("guestsCount");
+  const bookingForm = document.getElementById("bookingForm");
+  const bookingAlert = document.getElementById("bookingAlert");
+  const submitBtn = document.getElementById("bookingSubmitBtn");
+
+  if (!checkInInput || !checkOutInput || !bookingForm) {
+    return;
+  }
+
+  function toLocalIsoDate(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseLocalDate(dateStr) {
+    if (!dateStr) return null;
+    const parts = dateStr.split("-");
+    if (parts.length !== 3) return null;
+    const parsed = new Date(
+      Number(parts[0]),
+      Number(parts[1]) - 1,
+      Number(parts[2])
+    );
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  function addDays(date, days) {
+    const copy = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+    copy.setDate(copy.getDate() + days);
+    return copy;
+  }
+
+  function isValidPhone(rawPhone) {
+    const cleaned = rawPhone.replace(/[\s()-]/g, "");
+    return /^(?:\+?251[79]\d{8}|0[79]\d{8}|\+\d{8,15})$/.test(cleaned);
+  }
+
+  function showAlert(type, htmlContent) {
+    if (!bookingAlert) return;
+    bookingAlert.className = `alert alert-${type} mb-4`;
+    bookingAlert.innerHTML = htmlContent;
+    bookingAlert.classList.remove("d-none");
+    bookingAlert.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function hideAlert() {
+    if (!bookingAlert) return;
+    bookingAlert.className = "alert d-none mb-4";
+    bookingAlert.innerHTML = "";
+  }
+
+  function setSubmittingState(isLoading) {
+    if (!submitBtn) return;
+    submitBtn.disabled = isLoading;
+    const textSpan = submitBtn.querySelector(".submit-btn-text");
+    const loadingSpan = submitBtn.querySelector(".submit-btn-loading");
+    if (textSpan) textSpan.classList.toggle("d-none", isLoading);
+    if (loadingSpan) loadingSpan.classList.toggle("d-none", !isLoading);
+  }
+
+  function updatePriceSummary() {
+    const inDate = parseLocalDate(checkInInput.value);
+    const outDate = parseLocalDate(checkOutInput.value);
+    const nightsEl = document.getElementById("displayNights");
+    const totalEl = document.getElementById("displayTotal");
+
+    if (!inDate || !outDate || outDate <= inDate) {
+      if (nightsEl) nightsEl.textContent = "0 Nights";
+      if (totalEl) totalEl.textContent = "0 ETB";
+      return 0;
+    }
+
+    const utcIn = Date.UTC(
+      inDate.getFullYear(),
+      inDate.getMonth(),
+      inDate.getDate()
+    );
+    const utcOut = Date.UTC(
+      outDate.getFullYear(),
+      outDate.getMonth(),
+      outDate.getDate()
+    );
+    const nights = Math.round((utcOut - utcIn) / (1000 * 60 * 60 * 24));
+    const total = nights * NIGHTLY_RATE;
+
+    if (nightsEl) {
+      nightsEl.textContent = `${nights} ${nights === 1 ? "Night" : "Nights"}`;
+    }
+    if (totalEl) {
+      totalEl.textContent = `${total.toLocaleString("en-US")} ETB`;
+    }
+
+    return nights;
+  }
+
+  // Initialize default dates: Check-in = Today, Check-out = Tomorrow
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const tomorrow = addDays(today, 1);
+
+  const todayIso = toLocalIsoDate(today);
+  const tomorrowIso = toLocalIsoDate(tomorrow);
+
+  checkInInput.min = todayIso;
+  checkInInput.value = todayIso;
+  checkOutInput.min = tomorrowIso;
+  checkOutInput.value = tomorrowIso;
+  updatePriceSummary();
+
+  checkInInput.addEventListener("change", () => {
+    checkInInput.classList.remove("is-invalid");
+    hideAlert();
+    const inDate = parseLocalDate(checkInInput.value);
+    if (inDate) {
+      const minOut = addDays(inDate, 1);
+      const minOutIso = toLocalIsoDate(minOut);
+      checkOutInput.min = minOutIso;
+
+      const currentOut = parseLocalDate(checkOutInput.value);
+      if (!currentOut || currentOut <= inDate) {
+        checkOutInput.value = minOutIso;
       }
     }
-    calculateTotal();
+    updatePriceSummary();
   });
 
-  checkOutInput.addEventListener('change', () => {
-    calculateTotal();
+  checkOutInput.addEventListener("change", () => {
+    checkOutInput.classList.remove("is-invalid");
+    hideAlert();
+    updatePriceSummary();
   });
 
-  // 3. Form Submission Handling
-  bookingForm.addEventListener('submit', (e) => {
+  [guestNameInput, guestPhoneInput].forEach((input) => {
+    if (!input) return;
+    input.addEventListener("input", () => {
+      input.classList.remove("is-invalid");
+      hideAlert();
+    });
+  });
+
+  let isSubmitting = false;
+
+  bookingForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
-    // Validate form inputs using HTML5 validation
-    if (!bookingForm.checkValidity()) {
-      e.stopPropagation();
-      bookingForm.classList.add('was-validated');
+    hideAlert();
+
+    const guestName = guestNameInput?.value.trim() || "";
+    const guestPhone = guestPhoneInput?.value.trim() || "";
+    const guestNotes = guestNotesInput?.value.trim() || "";
+    const checkIn = checkInInput.value;
+    const checkOut = checkOutInput.value;
+    const guests = Number(guestsCountSelect?.value || 1);
+
+    const inDate = parseLocalDate(checkIn);
+    const outDate = parseLocalDate(checkOut);
+    const nights = updatePriceSummary();
+
+    let firstInvalid = null;
+
+    if (!inDate || inDate < today) {
+      checkInInput.classList.add("is-invalid");
+      firstInvalid = firstInvalid || checkInInput;
+    } else {
+      checkInInput.classList.remove("is-invalid");
+    }
+
+    if (!outDate || !inDate || outDate <= inDate || nights <= 0) {
+      checkOutInput.classList.add("is-invalid");
+      firstInvalid = firstInvalid || checkOutInput;
+    } else {
+      checkOutInput.classList.remove("is-invalid");
+    }
+
+    if (guestName.length < 2) {
+      guestNameInput?.classList.add("is-invalid");
+      firstInvalid = firstInvalid || guestNameInput;
+    } else {
+      guestNameInput?.classList.remove("is-invalid");
+    }
+
+    if (!isValidPhone(guestPhone)) {
+      guestPhoneInput?.classList.add("is-invalid");
+      firstInvalid = firstInvalid || guestPhoneInput;
+    } else {
+      guestPhoneInput?.classList.remove("is-invalid");
+    }
+
+    if (firstInvalid) {
+      firstInvalid.focus();
+      showAlert(
+        "warning",
+        '<i class="bi bi-exclamation-triangle-fill me-2"></i>Please review the highlighted fields before submitting your reservation.'
+      );
       return;
     }
 
-    const calcResult = calculateTotal();
-    if (!calcResult || calcResult.nights <= 0) {
-      alert('Please choose valid check-in and check-out dates!');
-      return;
-    }
-
-    // Generate random booking voucher reference
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const bookingRef = `SG-TORA-${randomNum}`;
-
-    // Prepare booking payload
-    const bookingData = {
-      refNumber: bookingRef,
-      guestName: guestNameInput.value.trim(),
-      guestPhone: guestPhoneInput.value.trim(),
-      checkIn: checkInInput.value,
-      checkOut: checkOutInput.value,
-      nights: calcResult.nights,
-      guestsCount: guestsCountSelect.value,
-      ratePerNight: RATE_PER_NIGHT,
-      totalAmount: calcResult.total,
-      notes: guestNotesInput.value.trim() || 'No special requests',
-      roomType: 'Standard Room',
-      hasFood: false, // Explicitly no breakfast
-      bookingDate: new Date().toLocaleDateString('en-GB')
+    const totalAmount = nights * NIGHTLY_RATE;
+    const payload = {
+      guestName,
+      guestPhone,
+      guestNotes,
+      checkIn,
+      checkOut,
+      guests,
+      nights,
+      nightlyRate: NIGHTLY_RATE,
+      totalAmount,
     };
 
-    // Save to sessionStorage so confirmation page can display it
-    sessionStorage.setItem('sofiya_booking', JSON.stringify(bookingData));
+    isSubmitting = true;
+    setSubmittingState(true);
 
-    // Redirect to confirmation / voucher page
-    window.location.href = 'confirmation.html';
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/bookings`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const errMsg =
+          data.error ||
+          "Could not complete your booking right now. Please check your details or call us directly.";
+        showAlert(
+          "danger",
+          `<i class="bi bi-x-circle-fill me-2"></i>${escapeHtml(errMsg)}`
+        );
+        return;
+      }
+
+      sessionStorage.setItem(
+        "sofiya_booking",
+        JSON.stringify({
+          ...payload,
+          refNumber: data.refNumber,
+          nights: data.nights || nights,
+          totalAmount: data.totalAmount || totalAmount,
+        })
+      );
+
+      window.location.href = "confirmation.html";
+    } catch (_err) {
+      const waText = encodeURIComponent(
+        `Hello Sofiya Guest House, I would like to book a room:\n` +
+          `Name: ${guestName}\n` +
+          `Phone: ${guestPhone}\n` +
+          `Check-in: ${checkIn}\n` +
+          `Check-out: ${checkOut}\n` +
+          `Guests: ${guests}\n` +
+          `Total: ${totalAmount} ETB (${nights} night${nights > 1 ? "s" : ""})` +
+          (guestNotes ? `\nNotes: ${guestNotes}` : "")
+      );
+
+      showAlert(
+        "danger",
+        `<div class="fw-semibold mb-1"><i class="bi bi-wifi-off me-2"></i>Online booking server is currently unreachable.</div>` +
+          `<div class="small mb-3">To make sure your room is reserved without delay, please confirm directly by phone or WhatsApp:</div>` +
+          `<div class="d-flex flex-wrap gap-2">` +
+          `<a href="tel:+251928717087" class="btn btn-sm btn-dark rounded-pill px-3"><i class="bi bi-telephone-fill me-1"></i>Call 0928 71 70 87</a>` +
+          `<a href="https://wa.me/251928717087?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-whatsapp me-1"></i>Send Booking via WhatsApp</a>` +
+          `</div>`
+      );
+    } finally {
+      isSubmitting = false;
+      setSubmittingState(false);
+    }
   });
-});
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
