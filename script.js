@@ -1,11 +1,15 @@
 const NIGHTLY_RATE = 500; // 500 ETB per night
-const API_BASE_URL =
+const IS_LOCAL_ORIGIN =
   window.location.protocol === "file:" ||
-  ((window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1") &&
-    window.location.port !== "3000")
-    ? "http://localhost:3000"
-    : "";
+  window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1";
+const IS_NETLIFY_RUNTIME =
+  !IS_LOCAL_ORIGIN || window.location.port === "8888";
+const BOOKING_ENDPOINT = IS_NETLIFY_RUNTIME
+  ? "/.netlify/functions/bookings"
+  : window.location.port === "3000"
+    ? "/api/bookings"
+    : "http://localhost:3000/api/bookings";
 
 document.addEventListener("DOMContentLoaded", () => {
   initNavbarBehavior();
@@ -291,38 +295,7 @@ function initBookingForm() {
     isSubmitting = true;
     setSubmittingState(true);
 
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/bookings`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        const errMsg =
-          data.error ||
-          "Could not complete your booking right now. Please check your details or call us directly.";
-        showAlert(
-          "danger",
-          `<i class="bi bi-x-circle-fill me-2"></i>${escapeHtml(errMsg)}`
-        );
-        return;
-      }
-
-      sessionStorage.setItem(
-        "sofiya_booking",
-        JSON.stringify({
-          ...payload,
-          refNumber: data.refNumber,
-          nights: data.nights || nights,
-          totalAmount: data.totalAmount || totalAmount,
-        })
-      );
-
-      window.location.href = "confirmation.html";
-    } catch (_err) {
+    function buildWhatsAppFallbackHtml(headline, detail) {
       const waText = encodeURIComponent(
         `Hello Sofiya Guest House, I would like to book a room:\n` +
           `Name: ${guestName}\n` +
@@ -334,14 +307,88 @@ function initBookingForm() {
           (guestNotes ? `\nNotes: ${guestNotes}` : "")
       );
 
+      return (
+        `<div class="fw-semibold mb-1"><i class="bi bi-exclamation-circle-fill me-2"></i>${escapeHtml(headline)}</div>` +
+        `<div class="small mb-3">${escapeHtml(detail)}</div>` +
+        `<div class="d-flex flex-wrap gap-2">` +
+        `<a href="tel:+251928717087" class="btn btn-sm btn-dark rounded-pill px-3"><i class="bi bi-telephone-fill me-1"></i>Call 0928 71 70 87</a>` +
+        `<a href="https://wa.me/251928717087?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-whatsapp me-1"></i>Send Booking via WhatsApp</a>` +
+        `</div>`
+      );
+    }
+
+    try {
+      const res = await fetch(BOOKING_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        const errMsg =
+          data.error ||
+          "Could not complete your booking right now. Please check your details or call us directly.";
+        if (res.status >= 500 || res.status === 404) {
+          showAlert(
+            "danger",
+            buildWhatsAppFallbackHtml(
+              errMsg,
+              "To reserve your room without delay, please confirm directly by phone or WhatsApp:"
+            )
+          );
+        } else {
+          showAlert(
+            "danger",
+            `<i class="bi bi-x-circle-fill me-2"></i>${escapeHtml(errMsg)}`
+          );
+        }
+        return;
+      }
+
+      const confirmedRef = data.refNumber;
+      const confirmedNights = data.nights || nights;
+      const confirmedTotal = data.totalAmount || totalAmount;
+
+      // Record submission in Netlify Forms when hosted on Netlify
+      if (IS_NETLIFY_RUNTIME) {
+        const refField = document.getElementById("bookingRefField");
+        const nightsField = document.getElementById("bookingNightsField");
+        const totalField = document.getElementById("bookingTotalField");
+        if (refField) refField.value = confirmedRef || "";
+        if (nightsField) nightsField.value = String(confirmedNights);
+        if (totalField) totalField.value = String(confirmedTotal);
+
+        try {
+          await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: new URLSearchParams(new FormData(bookingForm)).toString(),
+          });
+        } catch (formErr) {
+          console.warn("Netlify Forms backup failed:", formErr);
+        }
+      }
+
+      sessionStorage.setItem(
+        "sofiya_booking",
+        JSON.stringify({
+          ...payload,
+          refNumber: confirmedRef,
+          nights: confirmedNights,
+          totalAmount: confirmedTotal,
+        })
+      );
+
+      window.location.href = "confirmation.html";
+    } catch (_err) {
       showAlert(
         "danger",
-        `<div class="fw-semibold mb-1"><i class="bi bi-wifi-off me-2"></i>Online booking server is currently unreachable.</div>` +
-          `<div class="small mb-3">To make sure your room is reserved without delay, please confirm directly by phone or WhatsApp:</div>` +
-          `<div class="d-flex flex-wrap gap-2">` +
-          `<a href="tel:+251928717087" class="btn btn-sm btn-dark rounded-pill px-3"><i class="bi bi-telephone-fill me-1"></i>Call 0928 71 70 87</a>` +
-          `<a href="https://wa.me/251928717087?text=${waText}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success rounded-pill px-3"><i class="bi bi-whatsapp me-1"></i>Send Booking via WhatsApp</a>` +
-          `</div>`
+        buildWhatsAppFallbackHtml(
+          "Online booking server is currently unreachable.",
+          "To make sure your room is reserved without delay, please confirm directly by phone or WhatsApp:"
+        )
       );
     } finally {
       isSubmitting = false;

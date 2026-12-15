@@ -680,7 +680,24 @@
                 role="alert"
               ></div>
 
-              <form id="bookingForm" novalidate>
+              <form
+                id="bookingForm"
+                name="booking"
+                method="POST"
+                data-netlify="true"
+                netlify-honeypot="bot-field"
+                novalidate
+              >
+                <input type="hidden" name="form-name" value="booking" />
+                <input type="hidden" name="refNumber" id="bookingRefField" value="" />
+                <input type="hidden" name="nights" id="bookingNightsField" value="" />
+                <input type="hidden" name="totalAmount" id="bookingTotalField" value="" />
+                <p class="d-none">
+                  <label>
+                    Don't fill this out if you're human:
+                    <input name="bot-field" />
+                  </label>
+                </p>
                 <div class="row g-3 mb-4">
                   <!-- Check-in Date -->
                   <div class="col-md-6">
