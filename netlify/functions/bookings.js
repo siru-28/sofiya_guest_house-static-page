@@ -1,4 +1,10 @@
 const crypto = require("crypto");
+const dns = require("dns");
+const https = require("https");
+
+if (typeof dns.setDefaultResultOrder === "function") {
+  dns.setDefaultResultOrder("ipv4first");
+}
 
 const NIGHTLY_RATE = 500;
 const MAX_NIGHTS = 365;
@@ -74,25 +80,60 @@ async function sendTelegramNotification(botToken, chatIds, booking) {
   }
 
   const text = lines.join("\n");
-  const endpoint = `https://api.telegram.org/bot${botToken}/sendMessage`;
 
   for (const chatId of chatIds) {
-    const res = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    const res = await postJsonIpv4(
+      "api.telegram.org",
+      `/bot${botToken}/sendMessage`,
+      {
         chat_id: chatId,
         text,
         parse_mode: "HTML",
         disable_web_page_preview: true,
-      }),
-    });
+      }
+    );
 
-    if (!res.ok) {
-      const bodyText = await res.text().catch(() => "");
-      throw new Error(`Telegram API error (${res.status}): ${bodyText}`);
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      throw new Error(`Telegram API error (${res.statusCode}): ${res.body}`);
     }
   }
+}
+
+function postJsonIpv4(hostname, path, payload) {
+  return new Promise((resolve, reject) => {
+    const data = Buffer.from(JSON.stringify(payload), "utf8");
+    const req = https.request(
+      {
+        hostname,
+        port: 443,
+        path,
+        method: "POST",
+        family: 4, // Avoid broken IPv6 routes in serverless environments
+        timeout: 8000,
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Length": data.length,
+        },
+      },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () => {
+          resolve({
+            statusCode: res.statusCode || 0,
+            body: Buffer.concat(chunks).toString("utf8"),
+          });
+        });
+      }
+    );
+
+    req.on("timeout", () => {
+      req.destroy(new Error("Telegram request timed out after 8000ms"));
+    });
+    req.on("error", reject);
+    req.write(data);
+    req.end();
+  });
 }
 
 exports.handler = async (event) => {
