@@ -188,10 +188,11 @@ function initBookingForm() {
     const outDate = parseLocalDate(checkOutInput.value);
     const nightsEl = document.getElementById("displayNights");
     const totalEl = document.getElementById("displayTotal");
+    const isAm = document.documentElement.lang === "am";
 
     if (!inDate || !outDate || outDate <= inDate) {
-      if (nightsEl) nightsEl.textContent = "0 Nights";
-      if (totalEl) totalEl.textContent = "0 ETB";
+      if (nightsEl) nightsEl.textContent = isAm ? "0 ሌሊቶች" : "0 Nights";
+      if (totalEl) totalEl.textContent = isAm ? "0 ብር" : "0 ETB";
       return 0;
     }
 
@@ -209,14 +210,20 @@ function initBookingForm() {
     const total = nights * NIGHTLY_RATE;
 
     if (nightsEl) {
-      nightsEl.textContent = `${nights} ${nights === 1 ? "Night" : "Nights"}`;
+      nightsEl.textContent = isAm
+        ? `${nights} ${nights === 1 ? "ሌሊት" : "ሌሊቶች"}`
+        : `${nights} ${nights === 1 ? "Night" : "Nights"}`;
     }
     if (totalEl) {
-      totalEl.textContent = `${total.toLocaleString("en-US")} ETB`;
+      totalEl.textContent = isAm
+        ? `${total.toLocaleString("en-US")} ብር`
+        : `${total.toLocaleString("en-US")} ETB`;
     }
 
     return nights;
   }
+
+  window.addEventListener("sofiya:langchange", updatePriceSummary);
 
   // Initialize default dates: Check-in = Today, Check-out = Tomorrow
   const now = new Date();

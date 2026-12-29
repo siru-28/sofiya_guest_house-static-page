@@ -122,6 +122,43 @@ body {
   font-size: 1.25rem;
 }
 
+/* Language Switcher (EN | አማ) */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--sofiya-ice);
+  border: 1px solid var(--sofiya-sky);
+  border-radius: 999px;
+  padding: 2px;
+}
+
+.lang-btn {
+  border: none;
+  background: transparent;
+  color: var(--sofiya-dark);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  line-height: 1.2;
+}
+
+.lang-btn.active {
+  background-color: var(--sofiya-primary);
+  color: #ffffff;
+}
+
+/* Better legibility for Ethiopic script */
+html[lang="am"] body {
+  font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+}
+
+html[lang="am"] .font-serif {
+  font-family: 'Noto Sans Ethiopic', 'Fraunces', Georgia, serif;
+}
+
 /* ==========================================
    Hero Section
    ========================================== */
