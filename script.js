@@ -14,48 +14,8 @@ const BOOKING_ENDPOINT = IS_NETLIFY_RUNTIME
 document.addEventListener("DOMContentLoaded", () => {
   initNavbarBehavior();
   initGallery();
-  initLocationMap();
   initBookingForm();
 });
-
-function initLocationMap() {
-  const mapEl = document.getElementById("sofiyaMap");
-  if (!mapEl || typeof L === "undefined") return;
-
-  const coords = [7.86, 38.42];
-  const map = L.map(mapEl, {
-    scrollWheelZoom: false,
-  }).setView(coords, 15);
-
-  // Clean English-labeled basemap tiles (no erroneous Amharic "ቶራ" label)
-  L.tileLayer(
-    "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
-    {
-      attribution: "&copy; OpenStreetMap &copy; CARTO",
-      subdomains: "abcd",
-      maxZoom: 19,
-    }
-  ).addTo(map);
-
-  const shIcon = L.divIcon({
-    className: "sofiya-map-pin",
-    html: '<div class="sofiya-pin-badge">SH</div>',
-    iconSize: [40, 40],
-    iconAnchor: [20, 20],
-    popupAnchor: [0, -20],
-  });
-
-  L.marker(coords, { icon: shIcon })
-    .addTo(map)
-    .bindPopup(
-      '<div class="text-center">' +
-        '<strong>Sofiya Guest House</strong><br>' +
-        '<span style="font-size:12px;color:#555;">Northern Exit, Tora Town</span><br>' +
-        '<a href="https://www.google.com/maps/dir/?api=1&destination=7.8600,38.4200" target="_blank" rel="noopener noreferrer" style="font-size:12px;font-weight:600;">Get Directions</a>' +
-        "</div>"
-    )
-    .openPopup();
-}
 
 function initGallery() {
   const filterBtns = document.querySelectorAll("#galleryFilters .gallery-filter-btn");
