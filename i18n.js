@@ -1,5 +1,5 @@
 (function () {
-  const STORAGE_KEY = "sofiya_lang";
+  const STORAGE_KEY = "sofiya_lang_v2";
 
   // English -> Amharic exact dictionary (always uses "ጦራ" and "ሶፍያ እንግዳ ማረፊያ")
   const EN_TO_AM = {
@@ -322,7 +322,7 @@
   }
 
   window.SofiyaI18n = {
-    getLang: () => document.documentElement.lang || "am",
+    getLang: () => document.documentElement.lang || "en",
     setLang: applyLanguage,
   };
 
@@ -331,12 +331,12 @@
 
     document.querySelectorAll(".lang-switch .lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        applyLanguage(btn.dataset.lang || "am");
+        applyLanguage(btn.dataset.lang || "en");
       });
     });
 
     const saved = localStorage.getItem(STORAGE_KEY);
-    const initialLang = saved === "en" || saved === "am" ? saved : "am";
+    const initialLang = saved === "am" || saved === "en" ? saved : "en";
     applyLanguage(initialLang);
   });
 })();
