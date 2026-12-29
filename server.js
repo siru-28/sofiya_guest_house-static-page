@@ -23,7 +23,8 @@ const ALLOWED_STATUSES = [
   "checked_out",
   "cancelled",
 ];
-const ALLOWED_PAYMENTS = ["unpaid", "paid_cash", "paid_telebirr"];
+const ALLOWED_PAYMENTS = ["unpaid", "paid_cash", "paid_telebirr", "paid_chapa"];
+const CHAPA_SECRET_KEY = (process.env.CHAPA_SECRET_KEY || "").trim();
 
 app.use(cors());
 app.use(express.json({ limit: "32kb" }));
@@ -59,7 +60,8 @@ async function ensureSchema() {
           nightly_rate INT NOT NULL,
           total_amount INT NOT NULL,
           status ENUM('pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled') NOT NULL DEFAULT 'pending',
-          payment_status ENUM('unpaid', 'paid_cash', 'paid_telebirr') NOT NULL DEFAULT 'unpaid',
+          payment_status ENUM('unpaid', 'paid_cash', 'paid_telebirr', 'paid_chapa') NOT NULL DEFAULT 'unpaid',
+          payment_ref VARCHAR(64) NULL,
           room_number VARCHAR(20) NULL,
           created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
@@ -86,7 +88,12 @@ async function ensureSchema() {
       }
       if (!existing.has("payment_status")) {
         await db.execute(
-          `ALTER TABLE bookings ADD COLUMN payment_status ENUM('unpaid', 'paid_cash', 'paid_telebirr') NOT NULL DEFAULT 'unpaid' AFTER status`
+          `ALTER TABLE bookings ADD COLUMN payment_status ENUM('unpaid', 'paid_cash', 'paid_telebirr', 'paid_chapa') NOT NULL DEFAULT 'unpaid' AFTER status`
+        );
+      }
+      if (!existing.has("payment_ref")) {
+        await db.execute(
+          `ALTER TABLE bookings ADD COLUMN payment_ref VARCHAR(64) NULL AFTER payment_status`
         );
       }
       if (!existing.has("room_number")) {
@@ -288,6 +295,175 @@ app.post("/api/bookings", async (req, res) => {
     res.status(500).json({
       error: "Server error while saving your booking. Please call 0928 71 70 87.",
     });
+  }
+});
+
+// ==========================================
+// Chapa Online Payment Endpoints (Telebirr / Banks)
+// ==========================================
+app.post("/api/payments/chapa/init", async (req, res) => {
+  if (!CHAPA_SECRET_KEY) {
+    return res.status(503).json({
+      error:
+        "Online payment (Chapa) is not configured yet. Please select 'Pay on Arrival' or set CHAPA_SECRET_KEY.",
+    });
+  }
+
+  try {
+    const {
+      guestName,
+      guestPhone,
+      guestNotes,
+      guestEmail,
+      checkIn,
+      checkOut,
+      guests,
+    } = req.body || {};
+
+    const cleanName = typeof guestName === "string" ? guestName.trim() : "";
+    const cleanPhone = typeof guestPhone === "string" ? guestPhone.trim() : "";
+    const cleanNotes =
+      typeof guestNotes === "string" ? guestNotes.trim().slice(0, 400) : "";
+    const cleanEmail =
+      typeof guestEmail === "string" && guestEmail.trim()
+        ? guestEmail.trim()
+        : "booking@sofiyaguesthouse.et";
+
+    if (cleanName.length < 2 || !isValidPhone(cleanPhone)) {
+      return res
+        .status(400)
+        .json({ error: "Please provide a valid name and phone number." });
+    }
+
+    const inDate = parseIsoDateStrict(checkIn);
+    const outDate = parseIsoDateStrict(checkOut);
+    if (!inDate || !outDate || inDate < getTodayUtcMidnight()) {
+      return res
+        .status(400)
+        .json({ error: "Please provide valid check-in and check-out dates." });
+    }
+
+    const nights = Math.round((outDate - inDate) / (1000 * 60 * 60 * 24));
+    if (nights <= 0 || nights > MAX_NIGHTS) {
+      return res.status(400).json({ error: "Invalid stay duration." });
+    }
+
+    const guestCount = Number(guests) === 2 ? 2 : 1;
+    const totalAmount = nights * NIGHTLY_RATE;
+    const txRef = generateRefNumber();
+    const [firstName, ...rest] = cleanName.split(/\s+/);
+    const lastName = rest.join(" ") || "Guest";
+
+    await ensureSchema();
+    await db.execute(
+      `INSERT INTO bookings
+        (ref_number, guest_name, guest_phone, guest_notes, check_in, check_out, guests, nights, nightly_rate, total_amount, status, payment_status)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'unpaid')`,
+      [
+        txRef,
+        cleanName,
+        cleanPhone,
+        cleanNotes || null,
+        checkIn,
+        checkOut,
+        guestCount,
+        nights,
+        NIGHTLY_RATE,
+        totalAmount,
+      ]
+    );
+
+    const origin =
+      req.headers.origin || `${req.protocol}://${req.get("host")}`;
+    const chapaResp = await fetch(
+      "https://api.chapa.co/v1/transaction/initialize",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${CHAPA_SECRET_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          amount: String(totalAmount),
+          currency: "ETB",
+          email: cleanEmail,
+          first_name: firstName,
+          last_name: lastName,
+          phone_number: cleanPhone.replace(/[\s()-]/g, ""),
+          tx_ref: txRef,
+          callback_url: `${origin}/api/payments/chapa/verify?tx_ref=${encodeURIComponent(txRef)}`,
+          return_url: `${origin}/confirmation.html?tx_ref=${encodeURIComponent(txRef)}&payment=chapa`,
+          customization: {
+            title: "Sofiya Guest House",
+            description: `${nights} night(s) for ${guestCount} guest(s) in Tora Town`,
+          },
+        }),
+      }
+    );
+
+    const data = await chapaResp.json().catch(() => ({}));
+    if (!chapaResp.ok || data.status !== "success" || !data.data?.checkout_url) {
+      return res.status(502).json({
+        error: data.message || "Could not start Chapa payment right now.",
+      });
+    }
+
+    res.status(201).json({
+      txRef,
+      nights,
+      totalAmount,
+      checkoutUrl: data.data.checkout_url,
+    });
+  } catch (err) {
+    console.error("Chapa init error:", err);
+    res.status(500).json({ error: "Server error initializing payment." });
+  }
+});
+
+app.get("/api/payments/chapa/verify", async (req, res) => {
+  const txRef = typeof req.query.tx_ref === "string" ? req.query.tx_ref.trim() : "";
+  if (!txRef || !/^SG-TORA-[A-Z0-9]{4,16}$/i.test(txRef)) {
+    return res.status(400).json({ error: "Invalid transaction reference." });
+  }
+  if (!CHAPA_SECRET_KEY) {
+    return res.status(503).json({ error: "Chapa is not configured." });
+  }
+
+  try {
+    const verifyResp = await fetch(
+      `https://api.chapa.co/v1/transaction/verify/${encodeURIComponent(txRef)}`,
+      { headers: { Authorization: `Bearer ${CHAPA_SECRET_KEY}` } }
+    );
+    const result = await verifyResp.json().catch(() => ({}));
+    const tx = result.data || {};
+    const verified =
+      verifyResp.ok &&
+      result.status === "success" &&
+      tx.status === "success" &&
+      tx.currency === "ETB";
+
+    if (verified) {
+      await ensureSchema();
+      await db.execute(
+        `UPDATE bookings
+         SET status = 'confirmed', payment_status = 'paid_chapa', payment_ref = ?
+         WHERE ref_number = ?`,
+        [tx.reference || txRef, txRef]
+      );
+    }
+
+    res.json({
+      verified,
+      status: tx.status || "pending",
+      txRef,
+      amount: Number(tx.amount || 0),
+      currency: tx.currency || "ETB",
+      method: tx.method || "Chapa",
+      reference: tx.reference || txRef,
+    });
+  } catch (err) {
+    console.error("Chapa verify error:", err);
+    res.status(502).json({ verified: false, error: "Verification failed." });
   }
 });
 

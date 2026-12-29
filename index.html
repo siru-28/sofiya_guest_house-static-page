@@ -1111,6 +1111,54 @@
                       placeholder="Let us know your expected arrival time or special requirements..."
                     ></textarea>
                   </div>
+                  <!-- Payment Method Choice -->
+                  <div class="col-12">
+                    <label class="form-label fw-semibold d-block">
+                      <i class="bi bi-wallet2 text-primary me-1"></i>
+                      Payment Method
+                    </label>
+                    <div class="row g-2">
+                      <div class="col-sm-6">
+                        <label
+                          class="border rounded-3 p-3 d-flex align-items-start gap-2 w-100 h-100 bg-light"
+                          style="cursor: pointer"
+                          for="payArrival"
+                        >
+                          <input
+                            class="form-check-input mt-1 flex-shrink-0"
+                            type="radio"
+                            name="paymentChoice"
+                            id="payArrival"
+                            value="arrival"
+                            checked
+                          />
+                          <span>
+                            <span class="fw-semibold d-block small text-primary-dark">Pay on Arrival</span>
+                            <small class="text-muted">Cash or Telebirr at reception</small>
+                          </span>
+                        </label>
+                      </div>
+                      <div class="col-sm-6">
+                        <label
+                          class="border rounded-3 p-3 d-flex align-items-start gap-2 w-100 h-100 bg-light"
+                          style="cursor: pointer"
+                          for="payChapa"
+                        >
+                          <input
+                            class="form-check-input mt-1 flex-shrink-0"
+                            type="radio"
+                            name="paymentChoice"
+                            id="payChapa"
+                            value="chapa"
+                          />
+                          <span>
+                            <span class="fw-semibold d-block small text-primary-dark">Pay Online Now (Chapa)</span>
+                            <small class="text-muted">Telebirr, CBE Birr &amp; Banks</small>
+                          </span>
+                        </label>
+                      </div>
+                    </div>
+                  </div>
                 </div>
 
                 <!-- Live Price Breakdown Box -->

@@ -494,6 +494,7 @@ function paymentOptionsHtml(selected) {
     ["unpaid", "Unpaid"],
     ["paid_cash", "Paid (Cash)"],
     ["paid_telebirr", "Paid (Telebirr)"],
+    ["paid_chapa", "Paid (Online / Chapa)"],
   ];
   return options
     .map(

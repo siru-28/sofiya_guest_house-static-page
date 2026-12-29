@@ -184,6 +184,9 @@
     "Confirming your reservation...": "ቦታ ማስያዝዎ እየተረጋገጠ ነው...",
     "Pay upon arrival in person via Cash or Telebirr":
       "ሲደርሱ በጥሬ ገንዘብ ወይም በቴሌብር ይክፈሉ",
+    "Cash or Telebirr at reception": "ሲደርሱ በጥሬ ገንዘብ ወይም ቴሌብር",
+    "Pay Online Now (Chapa)": "በኦንላይን አሁን ይክፈሉ (Chapa)",
+    "Telebirr, CBE Birr & Banks": "ቴሌብር፣ ሲቢኢ ብር እና ባንኮች",
 
     // FAQ
     "Guest FAQ": "ተደጋግመው የሚጠየቁ ጥያቄዎች",

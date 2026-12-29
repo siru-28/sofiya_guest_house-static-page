@@ -5,6 +5,12 @@ const IS_LOCAL_ORIGIN =
   window.location.hostname === "127.0.0.1";
 const IS_NETLIFY_RUNTIME =
   !IS_LOCAL_ORIGIN || window.location.port === "8888";
+const CHAPA_INIT_ENDPOINT = IS_NETLIFY_RUNTIME
+  ? "/.netlify/functions/chapa-init"
+  : window.location.port === "3000"
+    ? "/api/payments/chapa/init"
+    : "http://localhost:3000/api/payments/chapa/init";
+
 const BOOKING_ENDPOINT = IS_NETLIFY_RUNTIME
   ? "/.netlify/functions/bookings"
   : window.location.port === "3000"
@@ -328,6 +334,9 @@ function initBookingForm() {
       return;
     }
 
+    const paymentChoice =
+      document.querySelector('input[name="paymentChoice"]:checked')?.value ||
+      "arrival";
     const totalAmount = nights * NIGHTLY_RATE;
     const payload = {
       guestName,
@@ -339,6 +348,7 @@ function initBookingForm() {
       nights,
       nightlyRate: NIGHTLY_RATE,
       totalAmount,
+      paymentChoice,
     };
 
     isSubmitting = true;
@@ -367,6 +377,43 @@ function initBookingForm() {
     }
 
     try {
+      // Online Payment flow (Telebirr / CBE / Banks via Chapa)
+      if (paymentChoice === "chapa") {
+        const payRes = await fetch(CHAPA_INIT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const payData = await payRes.json().catch(() => ({}));
+
+        if (!payRes.ok || !payData.checkoutUrl) {
+          showAlert(
+            "warning",
+            buildWhatsAppFallbackHtml(
+              payData.error ||
+                "Online payment is not available right now.",
+              "You can switch to 'Pay on Arrival' above, or contact us directly:"
+            )
+          );
+          return;
+        }
+
+        // Save pending booking details so confirmation.html can display them on return
+        sessionStorage.setItem(
+          "sofiya_booking",
+          JSON.stringify({
+            ...payload,
+            refNumber: payData.txRef,
+            nights: payData.nights || nights,
+            totalAmount: payData.totalAmount || totalAmount,
+            paymentStatus: "pending_chapa",
+          })
+        );
+
+        window.location.href = payData.checkoutUrl;
+        return;
+      }
+
       const res = await fetch(BOOKING_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },

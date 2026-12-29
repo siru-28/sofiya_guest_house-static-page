@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS bookings (
   nightly_rate INT NOT NULL,
   total_amount INT NOT NULL,
   status ENUM('pending', 'confirmed', 'checked_in', 'checked_out', 'cancelled') NOT NULL DEFAULT 'pending',
-  payment_status ENUM('unpaid', 'paid_cash', 'paid_telebirr') NOT NULL DEFAULT 'unpaid',
+  payment_status ENUM('unpaid', 'paid_cash', 'paid_telebirr', 'paid_chapa') NOT NULL DEFAULT 'unpaid',
+  payment_ref VARCHAR(64) NULL,
   room_number VARCHAR(20) NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

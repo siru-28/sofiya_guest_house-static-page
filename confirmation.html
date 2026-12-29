@@ -275,7 +275,7 @@
                 <span class="receipt-total-price" id="confTotal">500.00 ETB</span>
               </div>
 
-              <div class="font-mono text-uppercase text-muted" style="font-size: 0.6875rem; letter-spacing: 0.08em; margin-bottom: 0.75rem;">
+              <div class="font-mono text-uppercase text-muted" id="confPaymentLabel" style="font-size: 0.6875rem; letter-spacing: 0.08em; margin-bottom: 0.75rem;">
                 Pay on Arrival · Cash or Telebirr · ETB
               </div>
 
@@ -537,6 +537,50 @@ document.addEventListener('DOMContentLoaded', () => {
   if (data.guestNotes && data.guestNotes.trim()) {
     document.getElementById('confNotesText').textContent = data.guestNotes.trim();
     document.getElementById('confNotesWrapper').classList.remove('d-none');
+  }
+
+  // Server-side Chapa payment verification when returning from checkout
+  const params = new URLSearchParams(window.location.search);
+  const txRefParam = params.get('tx_ref');
+  const isChapaReturn = params.get('payment') === 'chapa' && txRefParam;
+
+  if (isChapaReturn) {
+    const statusLabel = document.getElementById('confStatusLabel');
+    const paymentLabel = document.getElementById('confPaymentLabel');
+    const isLocal = window.location.protocol === 'file:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    const verifyBase = !isLocal || window.location.port === '8888'
+      ? '/.netlify/functions/chapa-verify'
+      : (window.location.port === '3000' ? '/api/payments/chapa/verify' : 'http://localhost:3000/api/payments/chapa/verify');
+
+    if (statusLabel) statusLabel.textContent = 'Booking · Verifying Payment...';
+    if (paymentLabel) paymentLabel.textContent = 'Checking payment with Chapa...';
+
+    fetch(`${verifyBase}?tx_ref=${encodeURIComponent(txRefParam)}&notify=1`)
+      .then((r) => r.json())
+      .then((res) => {
+        if (res.verified) {
+          if (statusLabel) statusLabel.textContent = 'Booking · Paid & Confirmed';
+          if (paymentLabel) {
+            paymentLabel.textContent = `PAID ONLINE · ${String(res.method || 'Chapa').toUpperCase()} · REF ${res.reference || txRefParam}`;
+            paymentLabel.classList.remove('text-muted');
+            paymentLabel.classList.add('text-success', 'fw-semibold');
+          }
+          if (txRefParam) {
+            document.getElementById('confRefNumber').textContent = `№ ${txRefParam}`;
+          }
+        } else {
+          if (statusLabel) statusLabel.textContent = 'Booking · Payment Pending';
+          if (paymentLabel) {
+            paymentLabel.textContent = 'Payment not confirmed yet · Pay on arrival or call 0928 71 70 87';
+          }
+        }
+      })
+      .catch(() => {
+        if (statusLabel) statusLabel.textContent = 'Booking · Payment Pending';
+        if (paymentLabel) {
+          paymentLabel.textContent = 'Could not verify online right now · Show ref at reception';
+        }
+      });
   }
 });
 </script>
