@@ -13,8 +13,50 @@ const BOOKING_ENDPOINT = IS_NETLIFY_RUNTIME
 
 document.addEventListener("DOMContentLoaded", () => {
   initNavbarBehavior();
+  initGallery();
   initBookingForm();
 });
+
+function initGallery() {
+  const filterBtns = document.querySelectorAll("#galleryFilters .gallery-filter-btn");
+  const galleryItems = document.querySelectorAll("#galleryGrid .gallery-item");
+  const lightboxEl = document.getElementById("galleryLightboxModal");
+  const lightboxImg = document.getElementById("galleryLightboxImg");
+  const lightboxCaption = document.getElementById("galleryLightboxCaption");
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const filter = btn.dataset.filter || "all";
+      filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+      galleryItems.forEach((item) => {
+        const match = filter === "all" || item.dataset.category === filter;
+        item.classList.toggle("d-none", !match);
+      });
+    });
+  });
+
+  if (lightboxEl && lightboxImg && typeof bootstrap !== "undefined") {
+    const modal = new bootstrap.Modal(lightboxEl);
+    document.querySelectorAll("#galleryGrid .gallery-card").forEach((card) => {
+      const openLightbox = () => {
+        lightboxImg.src = card.dataset.src || "";
+        lightboxImg.alt = card.dataset.caption || "Sofiya Guest House photo";
+        if (lightboxCaption) {
+          lightboxCaption.textContent =
+            card.dataset.caption || "Sofiya Guest House Photo";
+        }
+        modal.show();
+      };
+      card.addEventListener("click", openLightbox);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openLightbox();
+        }
+      });
+    });
+  }
+}
 
 function initNavbarBehavior() {
   const mainNav = document.getElementById("mainNav");

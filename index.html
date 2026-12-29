@@ -20,9 +20,8 @@
 
     <link
       rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="./assets/images/favicon-32x32.png"
+      type="image/svg+xml"
+      href="./assets/images/logo-sh.svg"
     />
 
     <!-- Google Fonts: Fraunces & Plus Jakarta Sans -->
@@ -89,10 +88,10 @@
           href="#home"
         >
           <img
-            src="./assets/images/icon-sun.svg"
-            alt="Sofiya Guest House logo"
-            width="34"
-            height="34"
+            src="./assets/images/logo-sh.svg"
+            alt="Sofiya Guest House SH logo"
+            width="38"
+            height="38"
           />
           <div>
             <span class="font-serif fw-bold fs-4 text-primary-dark d-block lh-1"
@@ -135,6 +134,11 @@
             <li class="nav-item">
               <a class="nav-link" href="#rooms"
                 ><i class="bi bi-door-open me-1"></i> Rooms</a
+              >
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#gallery"
+                ><i class="bi bi-images me-1"></i> Photos</a
               >
             </li>
             <li class="nav-item">
@@ -225,19 +229,24 @@
             <div
               class="card border-0 shadow-lg overflow-hidden rounded-4 bg-white text-dark"
             >
-              <div class="hero-room-visual position-relative text-center text-white">
-                <div class="w-100 d-flex justify-content-end mb-2">
-                  <span class="badge bg-warning text-dark fs-6 px-3 py-2 fw-bold shadow-sm">
-                    500 ETB / Night
-                  </span>
+              <div class="hero-room-visual text-white">
+                <img
+                  src="./assets/images/gallery/room-deluxe-white.jpg"
+                  alt="Clean Standard Bedroom at Sofiya Guest House in Tora Town"
+                />
+                <div class="hero-room-overlay">
+                  <div class="w-100 d-flex justify-content-end">
+                    <span class="badge bg-warning text-dark fs-6 px-3 py-2 fw-bold shadow-sm">
+                      500 ETB / Night
+                    </span>
+                  </div>
+                  <div>
+                    <h5 class="fw-bold mb-1">Standard Comfortable Bedroom</h5>
+                    <span class="small text-white-75"
+                      >Clean, Quiet &amp; Restful • 1–2 Guests</span
+                    >
+                  </div>
                 </div>
-                <i
-                  class="bi bi-door-closed display-4 text-gold opacity-75 mb-2 d-block"
-                ></i>
-                <h5 class="fw-bold mb-1">Standard Comfortable Bedroom</h5>
-                <span class="small text-white-75"
-                  >Clean, Quiet &amp; Restful • 1–2 Guests</span
-                >
               </div>
               <div class="card-body p-4">
                 <h5
@@ -417,10 +426,56 @@
             <div class="room-card">
               <div class="room-image-box">
                 <div class="room-price-badge">500 ETB / Night</div>
-                <div class="text-center">
-                  <i class="bi bi-moon-stars display-2 text-gold mb-2 d-block"></i>
-                  <h4 class="fw-bold mb-1">Standard Bedroom</h4>
-                  <p class="small text-white-75 mb-0">Ideal for 1 or 2 Guests</p>
+                <div
+                  id="roomShowcaseCarousel"
+                  class="carousel slide h-100"
+                  data-bs-ride="carousel"
+                >
+                  <div class="carousel-inner h-100">
+                    <div class="carousel-item active h-100">
+                      <img
+                        src="./assets/images/gallery/room-deluxe-white.jpg"
+                        class="room-carousel-img"
+                        alt="Standard bedroom with fresh white linens and bedside lamp"
+                      />
+                    </div>
+                    <div class="carousel-item h-100">
+                      <img
+                        src="./assets/images/gallery/room-welcome-entry.jpg"
+                        class="room-carousel-img"
+                        alt="Room entrance with welcome mat and bright bedroom interior"
+                      />
+                    </div>
+                    <div class="carousel-item h-100">
+                      <img
+                        src="./assets/images/gallery/room-cozy-yellow.jpg"
+                        class="room-carousel-img"
+                        alt="Comfortable bedroom with seating chair and warm lighting"
+                      />
+                    </div>
+                  </div>
+                  <button
+                    class="carousel-control-prev"
+                    type="button"
+                    data-bs-target="#roomShowcaseCarousel"
+                    data-bs-slide="prev"
+                    aria-label="Previous room photo"
+                  >
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                  </button>
+                  <button
+                    class="carousel-control-next"
+                    type="button"
+                    data-bs-target="#roomShowcaseCarousel"
+                    data-bs-slide="next"
+                    aria-label="Next room photo"
+                  >
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="room-image-caption">
+                  <h4 class="fw-bold mb-0">Standard Bedroom</h4>
+                  <p class="small text-white-75 mb-0">Ideal for 1 or 2 Guests • Real Room Photos</p>
                 </div>
               </div>
               <div class="p-3 p-sm-4">
@@ -564,9 +619,243 @@
     </section>
 
     <!-- ==========================================
+       5b. Photo Gallery Section
+       ========================================== -->
+    <section id="gallery" class="py-5">
+      <div class="container py-lg-4">
+        <div class="text-center max-w-700 mx-auto mb-4">
+          <span
+            class="badge bg-success-subtle text-success text-uppercase px-3 py-2 rounded-pill fw-semibold mb-2"
+          >
+            Property Gallery
+          </span>
+          <h2 class="font-serif fw-bold text-primary-dark display-6 mb-3">
+            Inside Sofiya Guest House
+          </h2>
+          <p class="text-muted">
+            Take a look at our clean bedrooms, gated courtyard parking, 24/7
+            reception, and compound in Tora Town. Click any photo to enlarge.
+          </p>
+        </div>
+
+        <!-- Gallery Filter Pills -->
+        <div
+          class="d-flex flex-wrap justify-content-center gap-2 mb-4"
+          id="galleryFilters"
+          role="group"
+          aria-label="Filter property photos"
+        >
+          <button type="button" class="btn gallery-filter-btn active" data-filter="all">
+            All Photos
+          </button>
+          <button type="button" class="btn gallery-filter-btn" data-filter="rooms">
+            Bedrooms
+          </button>
+          <button type="button" class="btn gallery-filter-btn" data-filter="courtyard">
+            Courtyard &amp; Parking
+          </button>
+          <button type="button" class="btn gallery-filter-btn" data-filter="exterior">
+            Exterior &amp; Reception
+          </button>
+        </div>
+
+        <div class="row g-3 g-md-4" id="galleryGrid">
+          <div class="col-6 col-md-4 gallery-item" data-category="rooms">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/room-deluxe-white.jpg"
+              data-caption="Standard Bedroom — Fresh white linens, bedside lamp &amp; quiet comfort"
+            >
+              <img
+                src="./assets/images/gallery/room-deluxe-white.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Standard bedroom with fresh white bedding"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Standard Bedroom</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="rooms">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/room-welcome-entry.jpg"
+              data-caption="Room Entrance — Clean tiled floor &amp; secure door"
+            >
+              <img
+                src="./assets/images/gallery/room-welcome-entry.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Room entrance with welcome mat"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Room Entrance</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="rooms">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/room-cozy-yellow.jpg"
+              data-caption="Restful Guest Room — Cozy bed, chair &amp; bedside lighting"
+            >
+              <img
+                src="./assets/images/gallery/room-cozy-yellow.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Cozy bedroom with lamp and chair"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Guest Room View</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="courtyard">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/courtyard-parking.jpg"
+              data-caption="Secure Gated Parking — Spacious courtyard inside the compound"
+            >
+              <img
+                src="./assets/images/gallery/courtyard-parking.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Gated courtyard with parked car"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Gated Parking</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="exterior">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/exterior-day.jpg"
+              data-caption="Sofiya Guest House — Front entrance along Tora Town main highway"
+            >
+              <img
+                src="./assets/images/gallery/exterior-day.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Sofiya Guest House front exterior in daylight"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Front Exterior</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="exterior">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/reception-desk.jpg"
+              data-caption="24/7 Reception — Friendly welcome upon arrival"
+            >
+              <img
+                src="./assets/images/gallery/reception-desk.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Sofiya Guest House reception desk"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">24/7 Reception</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="courtyard">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/courtyard-evening.jpg"
+              data-caption="Evening Courtyard — Well-lit walkways and peaceful atmosphere"
+            >
+              <img
+                src="./assets/images/gallery/courtyard-evening.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Courtyard lit up in the evening"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Evening Courtyard</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="courtyard">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/courtyard-night.jpg"
+              data-caption="Night View — Illuminated sign and 24/7 guarded compound"
+            >
+              <img
+                src="./assets/images/gallery/courtyard-night.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Sofiya Guest House at night with lit sign"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Night Security View</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 gallery-item" data-category="exterior">
+            <div
+              class="gallery-card"
+              role="button"
+              tabindex="0"
+              data-src="./assets/images/gallery/sign-day.jpg"
+              data-caption="Sofiya Guest House Signboard — Easy to spot from the highway"
+            >
+              <img
+                src="./assets/images/gallery/sign-day.jpg"
+                class="gallery-thumb"
+                loading="lazy"
+                alt="Sofiya Guest House Amharic signboard"
+              />
+              <div class="gallery-card-meta">
+                <span class="small fw-semibold text-primary-dark">Main Signboard</span>
+                <i class="bi bi-arrows-fullscreen text-muted small"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================
        6. Amenities Grid
        ========================================== -->
-    <section id="amenities" class="py-5">
+    <section id="amenities" class="py-5 bg-white border-top">
       <div class="container py-lg-4">
         <div class="text-center max-w-700 mx-auto mb-5">
           <span
@@ -1149,52 +1438,56 @@
           </div>
 
           <div class="col-lg-7">
-            <!-- Visual Direction Card -->
+            <!-- Embedded Google Map & Direction Card -->
             <div
-              class="card h-100 border-0 rounded-4 overflow-hidden shadow-sm bg-white"
+              class="card h-100 border-0 rounded-4 overflow-hidden shadow-sm bg-white d-flex flex-column"
               style="border: 1px solid var(--sofiya-sky) !important"
             >
               <div
-                class="p-3 p-sm-4 bg-light border-bottom d-flex justify-content-between align-items-center"
+                class="p-3 p-sm-4 bg-light border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2"
               >
                 <div>
                   <h6 class="fw-bold mb-0 text-primary-dark">
-                    <i class="bi bi-map me-1 text-primary"></i> Tora Town Map
-                    &amp; Directions
+                    <i class="bi bi-geo-alt-fill me-1 text-danger"></i> Tora
+                    Town Map &amp; Directions
                   </h6>
-                  <small class="text-muted">Northern Exit • Main Highway</small>
+                  <small class="text-muted"
+                    >Northern Exit • Main Highway • Tora, Ethiopia</small
+                  >
                 </div>
-                <span class="badge bg-primary text-white">Tora</span>
+                <span class="badge bg-primary text-white">7.8600° N, 38.4200° E</span>
               </div>
+
+              <div class="position-relative flex-grow-1 bg-light">
+                <iframe
+                  title="Sofiya Guest House location in Tora Town, Ethiopia"
+                  class="map-embed-frame"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  src="https://maps.google.com/maps?q=7.8600,38.4200&z=15&output=embed"
+                  allowfullscreen
+                ></iframe>
+              </div>
+
               <div
-                class="p-4 p-lg-5 text-center d-flex flex-column align-items-center justify-content-center flex-grow-1"
-                style="
-                  min-height: 280px;
-                  background: linear-gradient(135deg, #f7f9f8, #eef3f1);
-                "
+                class="p-3 p-sm-4 bg-white border-top d-flex flex-wrap justify-content-between align-items-center gap-2"
               >
-                <i class="bi bi-pin-map-fill text-danger display-4 mb-3"></i>
-                <h5 class="fw-bold text-primary-dark mb-2">
-                  Located at Northern Exit, Tora Town
-                </h5>
-                <p class="text-muted small max-w-500 mb-4">
-                  When you reach the Tora bus station or town square, head
-                  towards the Northern Exit and ask for
-                  <strong>"Sofiya Guest House"</strong>, or give us a quick call
-                  and our team will gladly meet you at the entrance!
+                <p class="text-muted small mb-0">
+                  Head toward the <strong>Northern Exit</strong> in Tora Town or
+                  call us when you arrive at the bus station.
                 </p>
-                <div class="d-flex flex-wrap justify-content-center gap-2">
-                  <a href="tel:+251928717087" class="btn btn-gold px-4">
-                    <i class="bi bi-telephone-inbound me-2"></i> Call for
+                <div class="d-flex flex-wrap gap-2">
+                  <a href="tel:+251928717087" class="btn btn-gold btn-sm px-3">
+                    <i class="bi bi-telephone-inbound me-1"></i> Call for
                     Directions
                   </a>
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=Tora+Town+Ethiopia"
+                    href="https://www.google.com/maps/dir/?api=1&destination=7.8600,38.4200"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="btn btn-outline-dark px-4"
+                    class="btn btn-outline-dark btn-sm px-3"
                   >
-                    <i class="bi bi-map me-2"></i> Open in Google Maps
+                    <i class="bi bi-sign-turn-right me-1"></i> Get Directions
                   </a>
                 </div>
               </div>
@@ -1217,10 +1510,10 @@
               class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2"
             >
               <img
-                src="./assets/images/icon-sun.svg"
-                alt="Sofiya Guest House"
-                width="28"
-                height="28"
+                src="./assets/images/logo-sh.svg"
+                alt="Sofiya Guest House SH logo"
+                width="34"
+                height="34"
               />
               <span class="font-serif fw-bold fs-4 text-white"
                 >Sofiya Guest House</span
@@ -1256,6 +1549,13 @@
               </li>
               <li class="list-inline-item m-0">
                 <a
+                  href="#gallery"
+                  class="text-white-50 text-decoration-none small px-2"
+                  >Photos</a
+                >
+              </li>
+              <li class="list-inline-item m-0">
+                <a
                   href="#faq"
                   class="text-white-50 text-decoration-none small px-2"
                   >FAQ</a
@@ -1279,10 +1579,13 @@
           </div>
         </div>
 
-        <div class="pt-4 text-center text-white-50 small">
+        <div class="pt-4 d-flex flex-wrap justify-content-between align-items-center gap-2 text-white-50 small">
           <p class="mb-0">
             © 2026 Sofiya Guest House (Tora Town). All rights reserved.
           </p>
+          <a href="admin.html" class="text-white-50 text-decoration-none">
+            <i class="bi bi-shield-lock me-1"></i> Staff Portal
+          </a>
         </div>
       </div>
     </footer>
@@ -1302,6 +1605,40 @@
             <a href="#booking" class="btn btn-gold btn-sm py-2">
               <i class="bi bi-calendar-check me-1"></i> Book • 500 ETB
             </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gallery Lightbox Modal -->
+    <div
+      class="modal fade"
+      id="galleryLightboxModal"
+      tabindex="-1"
+      aria-labelledby="galleryLightboxCaption"
+      aria-hidden="true"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content bg-dark text-white border-0 rounded-4 overflow-hidden">
+          <div class="modal-header border-secondary border-opacity-25">
+            <h6 class="modal-title mb-0" id="galleryLightboxCaption">
+              Sofiya Guest House Photo
+            </h6>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+              aria-label="Close"
+            ></button>
+          </div>
+          <div class="modal-body p-0 text-center bg-black">
+            <img
+              id="galleryLightboxImg"
+              src=""
+              alt="Enlarged property photo"
+              class="img-fluid w-100"
+              style="max-height: 75vh; object-fit: contain"
+            />
           </div>
         </div>
       </div>

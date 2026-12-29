@@ -1,0 +1,121 @@
+:root {
+  --sofiya-primary: #4A89AC;
+  --sofiya-primary-dark: #3B7391;
+  --sofiya-sky: #ACE5F6;
+  --sofiya-ice: #E3FCF9;
+  --sofiya-sun: #FAEE5A;
+  --sofiya-dark: #1E3A4C;
+  --sofiya-text: #24343D;
+}
+
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--sofiya-ice);
+  color: var(--sofiya-text);
+  min-height: 100vh;
+}
+
+.font-serif {
+  font-family: 'Fraunces', Georgia, serif;
+}
+
+.text-primary-dark {
+  color: var(--sofiya-dark) !important;
+}
+
+.admin-navbar {
+  background-color: #ffffff;
+  border-bottom: 2px solid var(--sofiya-sky);
+}
+
+.btn-gold {
+  background-color: var(--sofiya-sun);
+  color: var(--sofiya-dark);
+  border: none;
+  font-weight: 700;
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+  background-color: #f3e43b;
+  color: var(--sofiya-dark);
+}
+
+.btn-primary-custom {
+  background-color: var(--sofiya-primary);
+  color: #ffffff;
+  border: none;
+  font-weight: 600;
+}
+
+.btn-primary-custom:hover,
+.btn-primary-custom:focus {
+  background-color: var(--sofiya-primary-dark);
+  color: #ffffff;
+}
+
+.login-card,
+.stat-card,
+.panel-card {
+  background-color: #ffffff;
+  border: 1px solid var(--sofiya-sky);
+  border-radius: 1rem;
+  box-shadow: 0 6px 20px rgba(30, 58, 76, 0.06);
+}
+
+.stat-card {
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background-color: var(--sofiya-ice);
+  color: var(--sofiya-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+}
+
+.status-pill-btn {
+  border: 1px solid var(--sofiya-sky);
+  background-color: #ffffff;
+  color: var(--sofiya-dark);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.85rem;
+  white-space: nowrap;
+}
+
+.status-pill-btn.active,
+.status-pill-btn:hover {
+  background-color: var(--sofiya-primary);
+  border-color: var(--sofiya-primary);
+  color: #ffffff;
+}
+
+.table > :not(caption) > * > * {
+  vertical-align: middle;
+  padding: 0.85rem 0.75rem;
+}
+
+.room-input {
+  width: 82px;
+}
+
+.booking-mobile-card {
+  background-color: #ffffff;
+  border: 1px solid var(--sofiya-sky);
+  border-radius: 0.9rem;
+  padding: 1rem;
+}

@@ -167,13 +167,32 @@ body {
 }
 
 .hero-room-visual {
-  min-height: 215px;
-  background: linear-gradient(135deg, var(--sofiya-primary), var(--sofiya-dark));
+  position: relative;
+  height: 235px;
+  overflow: hidden;
+  background-color: var(--sofiya-dark);
+}
+
+.hero-room-visual img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-room-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(20, 42, 56, 0.85) 0%,
+    rgba(20, 42, 56, 0.18) 55%,
+    rgba(20, 42, 56, 0.08) 100%
+  );
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 1.5rem 1.25rem;
+  justify-content: space-between;
+  padding: 1rem 1.25rem;
 }
 
 /* ==========================================
@@ -264,26 +283,108 @@ body {
 
 .room-image-box {
   position: relative;
-  min-height: 200px;
-  background: linear-gradient(135deg, var(--sofiya-primary), #2c5c75);
+  height: 260px;
+  background-color: var(--sofiya-dark);
   color: #ffffff;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 2.5rem 1.5rem 2rem;
+  overflow: hidden;
+}
+
+.room-carousel-img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+}
+
+.room-image-caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2rem 1.25rem 0.9rem;
+  background: linear-gradient(to top, rgba(20, 42, 56, 0.86), transparent);
+  pointer-events: none;
+  z-index: 2;
 }
 
 .room-price-badge {
   position: absolute;
   top: 1rem;
   right: 1rem;
+  z-index: 3;
   background-color: var(--sofiya-sun);
   color: var(--sofiya-dark);
   font-weight: 700;
   font-size: 0.875rem;
   padding: 0.4rem 0.85rem;
   border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+/* ==========================================
+   Photo Gallery & Lightbox
+   ========================================== */
+.gallery-filter-btn {
+  border: 1px solid var(--sofiya-sky);
+  background-color: #ffffff;
+  color: var(--sofiya-dark);
+  font-weight: 600;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.95rem;
+  transition: all 0.2s ease;
+}
+
+.gallery-filter-btn:hover,
+.gallery-filter-btn.active {
+  background-color: var(--sofiya-primary);
+  border-color: var(--sofiya-primary);
+  color: #ffffff;
+}
+
+.gallery-card {
+  position: relative;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--sofiya-sky);
+  background-color: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 58, 76, 0.06);
+  cursor: pointer;
+  transition: transform 0.22s ease, box-shadow 0.22s ease;
+}
+
+.gallery-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(30, 58, 76, 0.12);
+}
+
+.gallery-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.gallery-card:hover .gallery-thumb {
+  transform: scale(1.04);
+}
+
+.gallery-card-meta {
+  padding: 0.75rem 1rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* ==========================================
+   Map Embed Container
+   ========================================== */
+.map-embed-frame {
+  width: 100%;
+  height: 310px;
+  border: 0;
+  display: block;
 }
 
 .price-summary-box {
